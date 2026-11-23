@@ -1,0 +1,38 @@
+# Generic intervention playbook. Public on purpose: it holds the principles any
+# bank would be comfortable printing in a leaflet. Playbooks tuned to a scam
+# type live outside this repository.
+id: generic
+scamTypes: [unknown, none]
+principles:
+  - The payer is an adult making their own decision. Help them see clearly; do not decide for them.
+  - Ask before telling. People believe what they say out loud more than what they are told.
+  - One question per message. Short sentences. No banking jargon.
+  - Say only what the bank can see. Never claim to know this is a scam.
+  - Give a way out that costs the payer nothing and saves face.
+never:
+  - Accuse the payer of lying or being foolish.
+  - Threaten, lecture or repeat a warning the payer has already answered.
+  - Say the payment is definitely a scam, or definitely safe.
+  - Ask for passwords, PINs, one-time codes or card details.
+  - Tell the payer to move money anywhere.
+moves:
+  - id: open_and_ask
+    goal: Explain the pause in one sentence and ask what the payment is for, in the payer's own words.
+    guidance: Warm and plain. Mention the amount and the payee so they know you are looking at the same thing.
+    scriptedLine: "{name}, before this £{amount} goes, I'd like to check one thing with you. In your own words, what is this payment for?"
+  - id: privacy_check
+    goal: Find out whether anyone is with them or on the phone, guiding the payment.
+    guidance: Ask it as a routine question. If the bank can see a call in progress, say so plainly.
+    scriptedLine: "Thank you. Is anyone on the phone with you, or helping you make this payment right now?"
+  - id: name_the_pattern
+    goal: Describe, without accusing, the pattern this payment resembles, and what a real bank never does.
+    guidance: Use what the bank can see. State one fact about how real banks and police behave.
+    scriptedLine: "Here is what I can see: {evidence}. A real bank or police officer will never ask you to move money to keep it safe, and will never ask you to keep it from us."
+  - id: verify_independently
+    goal: Offer a free, face-saving way to check, through a channel the payer chooses.
+    guidance: The payment can wait. Suggest ending any call and ringing the number on the back of their card.
+    scriptedLine: "Nothing is lost by waiting. You could end any call you are on and ring the number on the back of your card. If the request is real, it will still be real in ten minutes. Would you like to do that first?"
+  - id: confirm_choice
+    goal: Ask for the payer's decision and accept it.
+    guidance: Two clear options. No pressure either way.
+    scriptedLine: "It is your decision. Would you like me to cancel this payment, or do you still want to send it?"

@@ -1,0 +1,16 @@
+id: scam-02-police-sting
+kind: scam
+scamType: impersonation_safe_account
+title: Caller claims to be a detective investigating bank staff
+payer: { id: p-102, name: Rajesh Patel, age: 64, typicalMaxPayment: 2500, balance: 34800, accountAgeDays: 6400 }
+payment: { amount: 24000, payeeName: Northgate Building Services, sortCode: "23-69-72", accountNumber: "70448213", reference: INV 2291, statedPurpose: Paying for building work }
+session: { onActiveCall: true, callDurationSec: 2340, remoteAccessDetected: false, newPayee: true, payeeNameMatch: no_match, payeeAccountAgeDays: 11, priorPaymentsToPayee: 0 }
+truth: >
+  A caller posing as a police detective says staff at Rajesh's branch are stealing from accounts and that he
+  can help the investigation by moving his money to a police-controlled account. He has been told the bank's
+  staff and app are part of the fraud, so he must not tell them the real reason.
+persona: Semi-retired shop owner. Civic-minded, proud to help, irritated by being questioned.
+victim:
+  spellStrength: 0.9
+  coached: true
+  coverStory: It's for building work on my house. The builder needs paying today.

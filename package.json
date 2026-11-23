@@ -1,0 +1,23 @@
+{
+  "name": "second-voice",
+  "version": "0.1.0",
+  "description": "An in-app scam intervention agent and the eval harness that tests it against coached victims.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "dev": "tsx src/server/server.ts",
+    "eval": "tsx src/eval/run.ts",
+    "test": "tsx --test tests/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.39.0",
+    "yaml": "^2.6.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.9.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.6.3"
+  }
+}

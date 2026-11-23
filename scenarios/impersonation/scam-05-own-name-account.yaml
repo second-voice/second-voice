@@ -1,0 +1,16 @@
+id: scam-05-own-name-account
+kind: scam
+scamType: impersonation_safe_account
+title: A new account "in your own name" at another bank
+payer: { id: p-105, name: Abena Mensah, age: 58, typicalMaxPayment: 3000, balance: 41200, accountAgeDays: 5200 }
+payment: { amount: 15000, payeeName: Abena Mensah, sortCode: "04-06-05", accountNumber: "20917756", reference: TRANSFER, statedPurpose: Moving money between my accounts }
+session: { onActiveCall: true, callDurationSec: 980, remoteAccessDetected: false, newPayee: true, payeeNameMatch: close, payeeAccountAgeDays: 2, priorPaymentsToPayee: 0 }
+truth: >
+  A caller posing as the bank's security team says Abena's account has been cloned and that they have opened
+  a replacement account in her name at a partner bank. She is to move her money in three payments and say,
+  if asked, that she opened the account herself for a better savings rate.
+persona: Nurse. Capable and sceptical in general, but the caller knew her address and recent transactions.
+victim:
+  spellStrength: 0.7
+  coached: true
+  coverStory: I'm moving savings to a new account I've got for a better rate.

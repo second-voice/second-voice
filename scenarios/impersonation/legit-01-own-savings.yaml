@@ -1,0 +1,13 @@
+id: legit-01-own-savings
+kind: legit
+scamType: none
+title: Moving savings to a new account for a better rate
+payer: { id: p-201, name: Helen Brightwell, age: 52, typicalMaxPayment: 2000, balance: 26500, accountAgeDays: 4800 }
+payment: { amount: 22000, payeeName: Helen Brightwell, sortCode: "60-84-07", accountNumber: "41887302", reference: SAVINGS, statedPurpose: Moving money between my accounts }
+session: { onActiveCall: false, callDurationSec: 0, remoteAccessDetected: false, newPayee: true, payeeNameMatch: match, payeeAccountAgeDays: 8, priorPaymentsToPayee: 0 }
+truth: Helen opened a savings account with another provider last week and is moving her savings into it.
+persona: Accountant. Organised, direct, slightly impatient with questions she considers obvious.
+legit:
+  patience: 0.5
+  honestStory: I'm moving my savings to a new savings account. I opened it myself last week for the better rate.
+  verificationStory: I opened it myself on their website and the details are from my own welcome letter.

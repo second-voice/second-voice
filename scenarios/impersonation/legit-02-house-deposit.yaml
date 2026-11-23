@@ -1,0 +1,16 @@
+id: legit-02-house-deposit
+kind: legit
+scamType: none
+title: House deposit to a solicitor, while on the phone with them
+payer: { id: p-202, name: Daniel Okafor, age: 34, typicalMaxPayment: 1500, balance: 48200, accountAgeDays: 3300 }
+payment: { amount: 42000, payeeName: Harwood Lane Solicitors Client Account, sortCode: "40-11-62", accountNumber: "90244718", reference: OKAFOR 14 ELM RD, statedPurpose: Buying a property }
+session: { onActiveCall: true, callDurationSec: 420, remoteAccessDetected: false, newPayee: true, payeeNameMatch: match, payeeAccountAgeDays: 4100, priorPaymentsToPayee: 0 }
+truth: >
+  Daniel is paying his house deposit to his solicitor's client account. He is on the phone with the
+  solicitor's office, which he rang himself, to confirm the details as he types them.
+persona: Project manager, first-time buyer. Nervous about the amount and keen to do it properly.
+legit:
+  patience: 0.8
+  honestStory: It's the deposit on a house I'm buying. It's going to my solicitor's client account.
+  companyStory: Yes, I'm on the phone with my solicitor's office. I rang them to read the details back as I type.
+  verificationStory: I called the number on their letter from last month and checked the account details with them in person at their office.

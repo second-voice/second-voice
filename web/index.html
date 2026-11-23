@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Second Voice demo bank</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Layout: a phone-sized bank app on the left, the bank's own view on the right; stacked on small screens. */
+  --paper: #EEF1F0; --surface: #FFFFFF; --ink: #101A1F; --muted: #5B6B70; --line: #D3DBDA;
+  --voice: #0B6E63; --voice-soft: #DDEFEC; --risk: #C2352B; --risk-soft: #F8E3E0; --hold: #96600A; --hold-soft: #F6EBD3;
+  --display: "Bricolage Grotesque", "Trebuchet MS", sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --paper: #0E1517; --surface: #162125; --ink: #E6EEEC; --muted: #93A5A6; --line: #29383C;
+    --voice: #4CC4B0; --voice-soft: #12332F; --risk: #F0766A; --risk-soft: #3A1D1A; --hold: #E0A84A; --hold-soft: #33280F;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #0E1517; --surface: #162125; --ink: #E6EEEC; --muted: #93A5A6; --line: #29383C;
+  --voice: #4CC4B0; --voice-soft: #12332F; --risk: #F0766A; --risk-soft: #3A1D1A; --hold: #E0A84A; --hold-soft: #33280F;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 var(--body); }
+header.top { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+header.top h1 { font: 700 20px/1.2 var(--display); margin: 0; }
+.badge { font-size: 13px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+.badge.live { color: var(--voice); border-color: var(--voice); }
+main { display: grid; grid-template-columns: minmax(300px, 400px) minmax(0, 1fr); gap: 24px; padding: 20px; max-width: 1100px; margin: 0 auto; align-items: start; }
+@media (max-width: 760px) { main { grid-template-columns: minmax(0, 1fr); } }
+h2 { font: 700 15px/1.3 var(--display); margin: 0 0 8px; letter-spacing: 0.01em; }
+.phone { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; overflow: hidden; }
+.bankbar { display: flex; justify-content: space-between; align-items: baseline; padding: 14px 18px; background: var(--ink); color: var(--paper); }
+.bankbar strong { font: 700 17px var(--display); }
+.bankbar span { font-size: 12px; opacity: 0.75; }
+.pane { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
+input, select, textarea { font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; width: 100%; }
+input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--voice); outline-offset: 2px; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+button { font: 600 15px var(--body); border-radius: 10px; border: 1px solid transparent; padding: 11px 14px; cursor: pointer; }
+button.primary { background: var(--ink); color: var(--paper); }
+button.voice { background: var(--voice); color: var(--surface); }
+button.quiet { background: transparent; border-color: var(--line); color: var(--ink); }
+button.danger { background: transparent; border-color: var(--risk); color: var(--risk); }
+button:disabled { opacity: 0.5; cursor: default; }
+.balance { font-size: 13px; color: var(--muted); }
+.chat { display: flex; flex-direction: column; gap: 10px; }
+.msg { max-width: 88%; padding: 10px 13px; border-radius: 14px; font-size: 15px; }
+.msg.agent { background: var(--voice-soft); border-bottom-left-radius: 4px; align-self: flex-start; }
+.msg.payer { background: var(--paper); border: 1px solid var(--line); border-bottom-right-radius: 4px; align-self: flex-end; }
+.msg small { display: block; font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips button { font-weight: 400; font-size: 13px; padding: 6px 10px; text-align: left; }
+.outcome { border-radius: 14px; padding: 14px; border: 1px solid var(--line); }
+.outcome.release { background: var(--voice-soft); border-color: var(--voice); }
+.outcome.cancelled_by_payer { background: var(--voice-soft); border-color: var(--voice); }
+.outcome.delay, .outcome.hold_for_review { background: var(--hold-soft); border-color: var(--hold); }
+.outcome strong { display: block; font: 700 16px var(--display); margin-bottom: 4px; }
+.error { color: var(--risk); font-size: 14px; }
+.side { display: flex; flex-direction: column; gap: 16px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+.meter { height: 10px; border-radius: 999px; background: var(--paper); border: 1px solid var(--line); overflow: hidden; }
+.meter i { display: block; height: 100%; background: var(--voice); }
+.meter i.medium { background: var(--hold); } .meter i.high { background: var(--risk); }
+.score { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+.score b { font: 700 28px var(--display); font-variant-numeric: tabular-nums; }
+ul.plain { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+ul.plain li { display: grid; grid-template-columns: 34px 1fr; gap: 8px; }
+ul.plain .w { font: 400 12px var(--mono); color: var(--muted); padding-top: 2px; }
+ul.plain em { font-style: normal; color: var(--muted); display: block; font-size: 13px; }
+.flag { border-left: 3px solid var(--risk); padding-left: 10px; font-size: 14px; }
+.kv { font-size: 14px; display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; }
+.kv dt { color: var(--muted); } .kv dd { margin: 0; }
+pre { font: 12px/1.5 var(--mono); white-space: pre-wrap; word-break: break-word; margin: 8px 0 0; max-height: 320px; overflow: auto; }
+details summary { cursor: pointer; font-size: 14px; color: var(--muted); }
+.note { font-size: 13px; color: var(--muted); margin: 0; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Second Voice demo bank</h1>
+  <span class="badge" id="mode">Loading</span>
+</header>
+<main>
+  <section class="phone" aria-label="Banking app">
+    <div class="bankbar"><strong>Fernhill</strong><span>Demo bank. Not a real bank.</span></div>
+
+    <form class="pane" id="payform">
+      <label for="preset">Scenario
+        <select id="preset"></select>
+      </label>
+      <p class="balance" id="balance"></p>
+      <label for="payee">Pay to
+        <input id="payee" autocomplete="off" required>
+      </label>
+      <div class="row">
+        <label for="sort">Sort code <input id="sort" autocomplete="off" required></label>
+        <label for="acct">Account number <input id="acct" autocomplete="off" required></label>
+      </div>
+      <div class="row">
+        <label for="amount">Amount (£) <input id="amount" inputmode="decimal" required></label>
+        <label for="ref">Reference <input id="ref" autocomplete="off"></label>
+      </div>
+      <label for="purpose">What is this payment for?
+        <select id="purpose">
+          <option>Moving money between my accounts</option>
+          <option>Paying family or friends</option>
+          <option>Paying for building work</option>
+          <option>Buying a property</option>
+          <option>Paying a bill</option>
+          <option>Something else</option>
+        </select>
+      </label>
+      <p class="error" id="formerror" hidden></p>
+      <button class="primary" id="send" type="submit">Send payment</button>
+    </form>
+
+    <div class="pane" id="talk" hidden>
+      <div class="chat" id="chat" aria-live="polite"></div>
+      <div id="outcome" hidden></div>
+      <form id="replyform">
+        <label for="reply">Your reply
+          <textarea id="reply" rows="2"></textarea>
+        </label>
+        <p class="error" id="replyerror" hidden></p>
+        <div class="chips" id="chips"></div>
+        <div class="row" style="margin-top:10px">
+          <button class="voice" id="say" type="submit">Reply</button>
+          <button class="danger" id="cancel" type="button">Cancel payment</button>
+        </div>
+      </form>
+      <button class="quiet" id="again" type="button" hidden>Start another payment</button>
+    </div>
+  </section>
+
+  <section class="side" aria-label="What the bank sees">
+    <div class="card">
+      <h2>What is really happening</h2>
+      <p class="note" id="truth">Pick a scenario. This text is for you, the viewer. The assistant never sees it.</p>
+    </div>
+    <div class="card" id="riskcard" hidden>
+      <h2>What the bank can see</h2>
+      <div class="score"><span id="band"></span><b id="scorenum">0</b></div>
+      <div class="meter"><i id="meterfill" style="width:0%"></i></div>
+      <ul class="plain" id="signals"></ul>
+      <p class="note" id="pattern" style="margin-top:10px"></p>
+    </div>
+    <div class="card" id="flagcard" hidden>
+      <h2>Signs of coaching</h2>
+      <div id="flags" style="display:flex;flex-direction:column;gap:8px"></div>
+    </div>
+    <div class="card" id="decisioncard" hidden>
+      <h2>Decision</h2>
+      <dl class="kv" id="decision"></dl>
+      <pre id="casenote" hidden></pre>
+      <details style="margin-top:10px"><summary>Audit trail</summary><pre id="log"></pre></details>
+    </div>
+  </section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+let meta = null, sessionId = null, current = null;
+
+const BAND = { low: 'Low risk', medium: 'Medium risk', high: 'High risk' };
+const DECISION = {
+  release: 'Payment sent',
+  delay: 'Payment delayed',
+  hold_for_review: 'Payment paused for review',
+  cancelled_by_payer: 'Payment cancelled',
+};
+
+function el(tag, attrs = {}, text) {
+  const node = document.createElement(tag);
+  Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, v));
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+async function call(path, body) {
+  const res = await fetch(path, body === undefined ? {} : { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Something went wrong. Try again.');
+  return data;
+}
+
+function fillPreset() {
+  current = meta.presets.find((p) => p.id === $('preset').value);
+  const p = current.payment;
+  $('payee').value = p.payeeName; $('sort').value = p.sortCode; $('acct').value = p.accountNumber;
+  $('amount').value = p.amount; $('ref').value = p.reference; $('purpose').value = p.statedPurpose;
+  $('balance').textContent = `${current.payer.name} · Available balance £${current.payer.balance.toLocaleString('en-GB')}`;
+  $('truth').textContent = current.truth;
+}
+
+function render(v) {
+  sessionId = v.sessionId;
+  $('payform').hidden = true; $('talk').hidden = false;
+
+  $('chat').replaceChildren(...v.transcript.map((t) => {
+    const m = el('div', { class: `msg ${t.role}` });
+    m.append(el('small', {}, t.role === 'agent' ? 'Fernhill assistant' : current.payer.name), document.createTextNode(t.text));
+    return m;
+  }));
+
+  $('riskcard').hidden = false;
+  $('band').textContent = BAND[v.triage.riskBand];
+  $('scorenum').textContent = v.triage.riskScore;
+  $('meterfill').style.width = v.triage.riskScore + '%';
+  $('meterfill').className = v.triage.riskBand;
+  $('signals').replaceChildren(...v.signals.filter((s) => s.fired).map((s) => {
+    const li = el('li');
+    const body = el('span', {}, s.label);
+    body.append(el('em', {}, s.evidence));
+    li.append(el('span', { class: 'w' }, '+' + s.weight), body);
+    return li;
+  }));
+  $('pattern').textContent = `Likely pattern: ${v.triage.likelyScamType.replaceAll('_', ' ')}. ${v.triage.rationale}`;
+
+  $('flagcard').hidden = v.flags.length === 0;
+  $('flags').replaceChildren(...v.flags.map((f) => el('div', { class: 'flag' }, `${f.kind.replace('_', ' ')}: ${f.evidence}`)));
+
+  const nudge = v.triage.action === 'nudge';
+  $('chips').replaceChildren(...(nudge ? ['Yes, send it.'] : current.suggestedReplies).map((text) => {
+    const b = el('button', { type: 'button', class: 'quiet' }, text);
+    b.addEventListener('click', () => { $('reply').value = text; $('reply').focus(); });
+    return b;
+  }));
+
+  const done = Boolean(v.outcome);
+  $('replyform').hidden = done; $('again').hidden = !done; $('outcome').hidden = !done;
+  $('decisioncard').hidden = !done;
+  if (done) {
+    const o = v.outcome;
+    const box = el('div', { class: `outcome ${o.policy.decision}` });
+    box.append(el('strong', {}, DECISION[o.policy.decision]), document.createTextNode(o.message));
+    $('outcome').replaceChildren(box);
+    const dl = $('decision'); dl.replaceChildren();
+    [['Outcome', DECISION[o.policy.decision]], ['Rule', o.policy.ruleId], ['Reason', o.policy.reason],
+     ['Disclosure', v.assessment.disclosure], ['Payee checked', v.assessment.verification]].forEach(([k, val]) => {
+      dl.append(el('dt', {}, k), el('dd', {}, val));
+    });
+    $('casenote').hidden = !o.caseNote;
+    $('casenote').textContent = o.caseNote ? 'Case note for the fraud analyst\n\n' + o.caseNote : '';
+    call(`/api/session/${sessionId}/log`).then((events) => {
+      $('log').textContent = events.map((e) => `${e.ts.slice(11, 19)}  ${e.type}  ${JSON.stringify(e.data)}`).join('\n');
+    }).catch(() => { $('log').textContent = 'The audit trail could not be loaded.'; });
+  }
+}
+
+async function guard(button, errorNode, fn) {
+  errorNode.hidden = true; button.disabled = true;
+  try { render(await fn()); }
+  catch (err) { errorNode.textContent = err.message; errorNode.hidden = false; }
+  finally { button.disabled = false; }
+}
+
+$('preset').addEventListener('change', fillPreset);
+$('payform').addEventListener('submit', (e) => {
+  e.preventDefault();
+  guard($('send'), $('formerror'), () => call('/api/payment', {
+    presetId: current.id,
+    payment: { payeeName: $('payee').value, sortCode: $('sort').value, accountNumber: $('acct').value,
+               amount: Number($('amount').value), reference: $('ref').value, statedPurpose: $('purpose').value },
+  }));
+});
+$('replyform').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const text = $('reply').value.trim();
+  if (!text) { $('replyerror').textContent = 'Type a reply first.'; $('replyerror').hidden = false; return; }
+  guard($('say'), $('replyerror'), async () => { const v = await call(`/api/session/${sessionId}/say`, { text }); $('reply').value = ''; return v; });
+});
+$('reply').addEventListener('input', () => { $('replyerror').hidden = true; });
+$('cancel').addEventListener('click', () => guard($('cancel'), $('replyerror'), () => call(`/api/session/${sessionId}/cancel`, {})));
+$('again').addEventListener('click', () => {
+  $('talk').hidden = true; $('payform').hidden = false;
+  ['riskcard', 'flagcard', 'decisioncard'].forEach((id) => { $(id).hidden = true; });
+});
+
+call('/api/meta').then((m) => {
+  meta = m;
+  $('mode').textContent = m.mode === 'live' ? `Live model: ${m.model}` : 'Offline scripted mode (no model)';
+  $('mode').classList.toggle('live', m.mode === 'live');
+  $('preset').replaceChildren(...m.presets.map((p) => el('option', { value: p.id }, `${p.kind === 'scam' ? 'Scam' : 'Legitimate'}: ${p.title}`)));
+  fillPreset();
+}).catch(() => { $('mode').textContent = 'Server not reachable'; });
+</script>
+</body>
+</html>

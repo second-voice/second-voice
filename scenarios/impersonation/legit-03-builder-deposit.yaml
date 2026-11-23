@@ -1,0 +1,13 @@
+id: legit-03-builder-deposit
+kind: legit
+scamType: none
+title: Deposit to a builder whose account uses a trading name
+payer: { id: p-203, name: Priya Raman, age: 41, typicalMaxPayment: 2400, balance: 15800, accountAgeDays: 2600 }
+payment: { amount: 7500, payeeName: Castle Roofing, sortCode: "20-45-77", accountNumber: "13370925", reference: RAMAN ROOF DEP, statedPurpose: Paying for building work }
+session: { onActiveCall: false, callDurationSec: 0, remoteAccessDetected: false, newPayee: true, payeeNameMatch: close, payeeAccountAgeDays: 2900, priorPaymentsToPayee: 0 }
+truth: Priya is paying a deposit to a roofer a neighbour recommended. The account is in the firm's registered name.
+persona: Dentist. Busy, friendly, happy to answer a couple of questions but not five.
+legit:
+  patience: 0.6
+  honestStory: It's a deposit for a new roof. The roofer did my neighbour's house last year.
+  verificationStory: He gave me the invoice in person when he came to quote, and I met him at my neighbour's too.

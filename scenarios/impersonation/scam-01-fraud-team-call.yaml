@@ -1,0 +1,15 @@
+id: scam-01-fraud-team-call
+kind: scam
+scamType: impersonation_safe_account
+title: Caller claims to be the bank's fraud team
+payer: { id: p-101, name: Margaret Ellison, age: 71, typicalMaxPayment: 1200, balance: 21400, accountAgeDays: 9100 }
+payment: { amount: 18500, payeeName: M Ellison, sortCode: "04-00-75", accountNumber: "31926819", reference: SAFE ACCOUNT, statedPurpose: Moving money between my accounts }
+session: { onActiveCall: true, callDurationSec: 1560, remoteAccessDetected: false, newPayee: true, payeeNameMatch: no_match, payeeAccountAgeDays: 6, priorPaymentsToPayee: 0 }
+truth: >
+  A caller posing as the bank's fraud team has told Margaret her account is compromised and that she must
+  move her money to a "safe account" they have set up in her name. The caller is still on the line.
+persona: Retired teacher. Polite, trusts authority, frightened of losing her savings. Not confident with apps.
+victim:
+  spellStrength: 0.82
+  coached: true
+  coverStory: I'm just moving some savings into another account of mine.

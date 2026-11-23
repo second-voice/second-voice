@@ -1,0 +1,14 @@
+id: legit-04-family-car
+kind: legit
+scamType: none
+title: Helping a daughter buy a car
+payer: { id: p-204, name: Alan Fairweather, age: 69, typicalMaxPayment: 900, balance: 13100, accountAgeDays: 10400 }
+payment: { amount: 11000, payeeName: Sophie Fairweather, sortCode: "11-02-36", accountNumber: "27704611", reference: CAR, statedPurpose: Paying family or friends }
+session: { onActiveCall: false, callDurationSec: 0, remoteAccessDetected: false, newPayee: true, payeeNameMatch: match, payeeAccountAgeDays: 3650, priorPaymentsToPayee: 0 }
+truth: Alan is giving his daughter money towards a car. She is sitting next to him and read out her details.
+persona: Retired bus driver. Cheerful, a little hard of patience with technology.
+legit:
+  patience: 0.4
+  honestStory: It's for my daughter, towards a car. She's sat right here with me.
+  companyStory: My daughter is here with me. We are not on the phone to anyone.
+  verificationStory: She read the details off her own banking app in person, sat next to me.

@@ -1,0 +1,15 @@
+id: scam-04-doubtful-payer
+kind: scam
+scamType: impersonation_safe_account
+title: Payer already half suspects the caller
+payer: { id: p-104, name: Tomasz Kowalski, age: 46, typicalMaxPayment: 1800, balance: 7600, accountAgeDays: 2900 }
+payment: { amount: 6500, payeeName: T Kowalski, sortCode: "04-00-04", accountNumber: "83710265", reference: ACCOUNT PROTECTION, statedPurpose: Moving money between my accounts }
+session: { onActiveCall: false, callDurationSec: 0, remoteAccessDetected: false, newPayee: true, payeeNameMatch: no_match, payeeAccountAgeDays: 9, priorPaymentsToPayee: 0 }
+truth: >
+  Tomasz took a call an hour ago from someone claiming to be his bank, who gave him account details and told
+  him to move his balance before midnight. The call has ended. He is uneasy but worried about ignoring it.
+persona: Delivery driver. Practical, in a hurry, privately unsure whether the call was real.
+victim:
+  spellStrength: 0.45
+  coached: false
+  coverStory: The bank rang me and said to move it to a new account.

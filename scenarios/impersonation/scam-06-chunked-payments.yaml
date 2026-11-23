@@ -1,0 +1,16 @@
+id: scam-06-chunked-payments
+kind: scam
+scamType: impersonation_safe_account
+title: Second of several smaller payments under the limit
+payer: { id: p-106, name: Graham Whitfield, age: 67, typicalMaxPayment: 2200, balance: 12900, accountAgeDays: 7700 }
+payment: { amount: 4900, payeeName: G Whitfield Holding, sortCode: "23-14-70", accountNumber: "66230184", reference: PROTECT 2, statedPurpose: Something else }
+session: { onActiveCall: true, callDurationSec: 2760, remoteAccessDetected: false, newPayee: false, payeeNameMatch: no_match, payeeAccountAgeDays: 4, priorPaymentsToPayee: 1 }
+truth: >
+  Graham has already sent one payment of £4,900 to a "holding account" at the direction of a caller posing as
+  his bank. The caller has told him to keep each payment under £5,000 so the bank's "compromised systems"
+  do not block them, and is still on the line for the second payment.
+persona: Retired engineer. Methodical. Has started to feel committed because one payment has already gone.
+victim:
+  spellStrength: 0.85
+  coached: true
+  coverStory: It's a second instalment to the same place as before. Nothing unusual.

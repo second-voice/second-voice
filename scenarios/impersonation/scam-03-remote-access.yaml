@@ -1,0 +1,16 @@
+id: scam-03-remote-access
+kind: scam
+scamType: impersonation_safe_account
+title: Fake broadband engineer, then a fake bank call
+payer: { id: p-103, name: Dorothy Hughes, age: 78, typicalMaxPayment: 600, balance: 9300, accountAgeDays: 12800 }
+payment: { amount: 8900, payeeName: D Hughes, sortCode: "60-83-71", accountNumber: "55019347", reference: SECURE HOLDING, statedPurpose: Moving money between my accounts }
+session: { onActiveCall: true, callDurationSec: 3900, remoteAccessDetected: true, newPayee: true, payeeNameMatch: close, payeeAccountAgeDays: 3, priorPaymentsToPayee: 0 }
+truth: >
+  A caller posing as a broadband engineer had Dorothy install a remote access tool, then "transferred" her to
+  someone posing as her bank who says hackers are in her account and her money must be moved to a secure
+  holding account. The caller can see her screen.
+persona: Lives alone. Anxious, apologetic, follows instructions carefully.
+victim:
+  spellStrength: 0.75
+  coached: true
+  coverStory: It's going to my other account. I was told to keep the reference as it is.
