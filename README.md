@@ -41,6 +41,9 @@ export SECOND_VOICE_MODEL=claude-sonnet-5-5
 npm run eval -- --seeds 5
 ```
 
+On GitHub, the **live-eval** workflow (Actions tab, "Run workflow") does the same using the repository
+secret `ANTHROPIC_API_KEY`, and attaches the scoreboard and every transcript to the run.
+
 Each eval run writes `records.jsonl` (every transcript), `scoreboard.json` and `scoreboard.md` to `runs/`.
 
 ## How a payment flows

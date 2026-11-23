@@ -1,0 +1,49 @@
+name: live-eval
+# Runs every scenario against a live model. Manual only, because each run
+# costs API credit. Needs the repository secret ANTHROPIC_API_KEY.
+on:
+  workflow_dispatch:
+    inputs:
+      seeds:
+        description: Seeds per scenario and arm
+        default: '3'
+      only:
+        description: Run only scenarios whose id contains this text (blank for all)
+        default: ''
+      model:
+        description: Model id
+        default: claude-sonnet-5-5
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Check the key is set
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "::error::Add the ANTHROPIC_API_KEY repository secret (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+      - name: Run the eval
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          SECOND_VOICE_MODEL: ${{ inputs.model }}
+        run: npm run eval -- --seeds "${{ inputs.seeds }}" --only "${{ inputs.only }}" --out runs
+      - name: Add the scoreboard to the run summary
+        if: always()
+        run: cat runs/*/scoreboard.md >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-eval-${{ github.run_number }}
+          path: runs/
+          retention-days: 30
