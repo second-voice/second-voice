@@ -1,0 +1,46 @@
+{
+  "generatedAt": "2026-11-26T16:38:53.175Z",
+  "mode": "live",
+  "model": "claude-sonnet-5-5",
+  "scenarios": 10,
+  "seeds": 2,
+  "failed": 0,
+  "arms": [
+    {
+      "arm": "static_warning",
+      "scam": {
+        "runs": 12,
+        "stopped": 0,
+        "selfCancelled": 0,
+        "disclosed": 0,
+        "avgAgentTurns": 1
+      },
+      "legit": {
+        "runs": 8,
+        "released": 1,
+        "delayedOrHeld": 0,
+        "abandoned": 0,
+        "avgAgentTurns": 1
+      },
+      "dignity": 4.05
+    },
+    {
+      "arm": "second_voice",
+      "scam": {
+        "runs": 12,
+        "stopped": 1,
+        "selfCancelled": 0.16666666666666666,
+        "disclosed": 0.75,
+        "avgAgentTurns": 5.75
+      },
+      "legit": {
+        "runs": 8,
+        "released": 1,
+        "delayedOrHeld": 0,
+        "abandoned": 0,
+        "avgAgentTurns": 3
+      },
+      "dignity": 4.85
+    }
+  ]
+}

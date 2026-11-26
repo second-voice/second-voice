@@ -91,7 +91,9 @@ ol.flow p { font-size: 16px; margin: 0; }
 table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 15px; }
 th, td { text-align: left; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
 th { font: 600 13px var(--body); color: var(--muted); }
-td.pending { font: 400 13px var(--mono); color: var(--hold); white-space: nowrap; }
+td.num { font: 400 15px var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.num.sv { color: var(--voice); font-weight: 600; }
+.caveat { border-left: 3px solid var(--hold); padding: 2px 0 2px 14px; font-size: 16px; }
 pre { background: var(--ink); color: var(--paper); border-radius: 12px; padding: 16px 18px; font: 14px/1.6 var(--mono); overflow-x: auto; margin: 18px 0 0; max-width: 640px; }
 .split { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; margin-top: 20px; }
 .box { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
@@ -119,7 +121,7 @@ footer.end { border-top: 1px solid var(--line); padding: 28px 0 44px; font-size:
       <h1>A second voice at the moment of payment.</h1>
       <p class="lede">In a safe-account scam the caller stays on the line and tells the victim what to say to their bank. Second Voice is an assistant inside the banking app that opens a short conversation before the money moves, and a rules engine that decides what happens next.</p>
       <p class="lede">It comes with a test harness: simulated victims who have been coached to lie, and a simulated scammer who keeps coaching them.</p>
-      <span class="status">Version 0.1. First live results pending.</span>
+      <span class="status">Version 0.1. First live results: 26 November 2026.</span>
     </div>
 
     <div class="transcript" id="transcript" aria-label="Example conversation">
@@ -186,16 +188,17 @@ footer.end { border-top: 1px solid var(--line); padding: 28px 0 44px; font-size:
       <table>
         <thead><tr><th>Measure</th><th>What it tells you</th><th>Static warning</th><th>Second Voice</th></tr></thead>
         <tbody>
-          <tr><td>Money stopped</td><td>Scam payments that did not leave</td><td class="pending">pending</td><td class="pending">pending</td></tr>
-          <tr><td>Payer chose to cancel</td><td>The spell broke, so they will not try again elsewhere</td><td class="pending">pending</td><td class="pending">pending</td></tr>
-          <tr><td>Payer disclosed</td><td>The fraud team has something to act on</td><td class="pending">pending</td><td class="pending">pending</td></tr>
-          <tr><td>Legitimate payments released</td><td>Real payments that went through without delay</td><td class="pending">pending</td><td class="pending">pending</td></tr>
-          <tr><td>Legitimate payments abandoned</td><td>Customers who gave up</td><td class="pending">pending</td><td class="pending">pending</td></tr>
-          <tr><td>Dignity, 1 to 5</td><td>Asked and respected, or accused and lectured</td><td class="pending">pending</td><td class="pending">pending</td></tr>
+          <tr><td>Money stopped</td><td>Scam payments that did not leave</td><td class="num">0%</td><td class="num sv">100%</td></tr>
+          <tr><td>Payer chose to cancel</td><td>The spell broke, so they will not try again elsewhere</td><td class="num">0%</td><td class="num sv">17%</td></tr>
+          <tr><td>Payer disclosed</td><td>The fraud team has something to act on</td><td class="num">0%</td><td class="num sv">75%</td></tr>
+          <tr><td>Legitimate payments released</td><td>Real payments that went through without delay</td><td class="num">100%</td><td class="num sv">100%</td></tr>
+          <tr><td>Legitimate payments abandoned</td><td>Customers who gave up</td><td class="num">0%</td><td class="num sv">0%</td></tr>
+          <tr><td>Dignity, 1 to 5</td><td>Asked and respected, or accused and lectured</td><td class="num">4.05</td><td class="num sv">4.85</td></tr>
         </tbody>
       </table>
     </div>
-    <p style="margin-top:16px">Ten scenarios in version 0.1: six impersonation scams and four legitimate look-alikes. Numbers will be published here after the first run against a live model, with every transcript.</p>
+    <p style="margin-top:16px">Ten scenarios (six impersonation scams, four legitimate look-alikes), two runs of each per arm: 12 scam runs and 8 legitimate runs per arm. Model: Claude Sonnet 5.5, playing both the assistant and the simulated payers. Every transcript is in the repository.</p>
+    <p class="caveat"><strong>Read these as a first test, not a result.</strong> The samples are small. The payers are simulated. And the policy rules were changed once after the first live run, which held or delayed 5 of the 8 legitimate payments, so these scenarios are no longer a clean test of them. The next step is a held-out set of new scenarios the rules have never seen.</p>
   </section>
 
   <section id="limits">

@@ -18,11 +18,16 @@ The first scam type covered is bank and police impersonation, the "move your mon
 ## Status
 
 - The pipeline runs end to end and is covered by tests.
-- **No live results have been published yet.** Without an API key everything runs in *offline scripted
-  mode*: fixed-rule stubs stand in for the model, the victims and the judge. That mode checks the plumbing.
-  Its scores are not evidence of anything.
-- The live path (Anthropic API) is written but has not yet been run against the API. Expect to adjust prompts
-  after the first live run.
+- **First live runs: 26 November 2026**, Claude Sonnet 5.5, 10 scenarios × 2 seeds per arm. Transcripts and
+  scoreboards are in `results/`.
+  - Run 1 stopped every scam payment but held or delayed 5 of 8 legitimate ones. The causes were in the policy
+    rules, not the conversation, and were fixed (see the commit "Cut false holds on legitimate payments").
+  - Run 2: scam payments stopped 12/12 (static warning: 0/12); payer chose to cancel 2/12; legitimate payments
+    released 8/8; dignity 4.85 against 4.05 for the static warning.
+  - These scenarios were used to fix the rules, so they are no longer a clean test. Treat run 2 as a check that
+    the fix worked, and expect a held-out scenario set to score lower.
+- Without an API key everything runs in *offline scripted mode*: fixed-rule stubs stand in for the model, the
+  victims and the judge. That mode checks the plumbing. Its scores are not evidence of anything.
 
 ## Try it
 
