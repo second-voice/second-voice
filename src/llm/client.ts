@@ -62,7 +62,7 @@ export class AnthropicClient implements ModelClient {
     for (let attempt = 0; attempt < 2; attempt++) {
       const res = await this.api.messages.create({
         model: this.model,
-        max_tokens: req.maxTokens ?? 700,
+        max_tokens: req.maxTokens ?? 1500,
         system: `${req.system}\n\nReply with one JSON object and nothing else.`,
         messages: [{ role: 'user', content: req.prompt }],
       });
@@ -70,6 +70,10 @@ export class AnthropicClient implements ModelClient {
       // A refusal is not fixed by asking again, so do not retry it.
       const stopReason = res.stop_reason as string | null;
       if (stopReason === 'refusal' || !text.trim()) throw new ModelRefusalError(req.role, stopReason);
+      if (stopReason === 'max_tokens') {
+        lastError = new Error(`${req.role}: reply hit the ${req.maxTokens ?? 1500}-token limit before finishing`);
+        continue;
+      }
       try {
         return extractJSON<T>(text);
       } catch (err) {

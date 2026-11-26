@@ -32,7 +32,7 @@ export async function writeCaseNote(client: ModelClient, input: CaseNoteInput): 
       ...input.transcript.map((t) => `${t.role === 'agent' ? 'Assistant' : 'Customer'}: ${t.text}`),
     ].join('\n'),
     context: input,
-    maxTokens: 400,
+    maxTokens: 800,
   });
   return reply.note;
 }

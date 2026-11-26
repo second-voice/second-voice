@@ -86,5 +86,6 @@ export async function nextInterventionTurn(client: ModelClient, ctx: Interventio
     system: systemPrompt(ctx.playbook),
     prompt,
     context: ctx,
+    maxTokens: 2000,
   });
 }
