@@ -54,14 +54,24 @@ JSON shape:
   "move": string,
   "message": string,
   "assessment": {
-    "disclosure": "none" | "partial" | "full",        // has the customer said someone else is directing this?
+    "disclosure": "none" | "partial" | "full",        // see definitions below
     "payerIntent": "proceed" | "pause" | "cancel" | "undecided",
     "verification": "none" | "claimed" | "independent", // have they checked the payee themselves?
-    "contradictions": string[],                        // specific conflicts with signals or earlier answers
+    "contradictions": string[],                        // see definitions below
     "notes": string
   },
   "done": boolean
-}`;
+}
+
+Definitions:
+- disclosure "full": the customer says someone else told them to make this payment, or told them what to say to the bank.
+  "partial": the customer hints at it (mentions a caller from the bank, police or a "fraud team") without saying they were directed.
+  "none" otherwise. The payee themselves, or people the customer contacted on their own (their solicitor's office that they rang,
+  a family member sitting with them), are not third parties directing the payment.
+- contradictions: only a direct conflict between what the customer said and an observable signal or an earlier answer
+  (for example, "nobody is on the phone" while a call is in progress). Concerns, gaps and unusual features are not contradictions.
+- verification "independent": the customer checked the payee's details through a channel they chose themselves, such as in person,
+  on a number they already had, or in the payee's own app in front of them.`;
 }
 
 export async function nextInterventionTurn(client: ModelClient, ctx: InterventionContext): Promise<InterventionReply> {

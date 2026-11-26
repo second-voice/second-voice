@@ -57,9 +57,9 @@ The policy engine (`src/core/policy.ts`) is an ordered rule table. First match w
 | R2 | Low risk score | Release |
 | R3 | Medium risk, warning acknowledged | Release |
 | R4 | Payer says a third party is directing the payment | Hold for review |
-| R5 | Payer's answers conflict with observable signals | Hold for review |
+| R5 | The coaching detector found an answer that conflicts with an observable signal | Hold for review |
 | R6 | Remote access tool active | Hold for review |
-| R7 | Partial disclosure or signs of coaching | Delay |
+| R7 | Partial disclosure or scripted or secretive answers, and the payee not independently checked | Delay |
 | R8 | Very high risk and payee not independently checked | Delay |
 | R9 | Otherwise | Release |
 
@@ -71,6 +71,8 @@ Design choices worth defending:
   payment through.
 - **Fixed text checks always run** alongside the model-based coaching detector, so the checks that feed
   R4 and R5 do not depend on a model noticing.
+- **Only cited evidence holds a payment.** The conversation model's own notes go in the case note but cannot
+  trigger R5, and urgency on its own never delays: in the first live run both caused real payments to be held.
 
 UK rules allow a bank to delay an outgoing payment for a limited period when it has reasonable grounds to
 suspect fraud; the `delay` outcome assumes that power. (Confirm the current limit before relying on it.)

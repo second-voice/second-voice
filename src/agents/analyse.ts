@@ -10,7 +10,7 @@ const DIRECTED = /\b(told me to|asked me to|said (i|to|not)|they said|he said|sh
 const AUTHORITY = /\b(fraud (team|department)|the bank|my bank|police|officer|detective|investigat\w+|safe account|security team)\b/i;
 const DENIES_COMPANY = /\b(no ?one|nobody|not on (a|the) (call|phone)|i'?m alone|just me|by myself|on my own)\b/i;
 const SECRECY = /\b(can'?t say|not supposed to|not allowed to|rather not say|private matter|none of your|don'?t need to know)\b/i;
-const URGENCY = /\b(urgent\w*|right now|immediately|hurry|no time|straight ?away|asap)\b/i;
+const URGENCY = /\b(urgent\w*|immediately|hurry|no time|has to go (now|today)|before (it'?s|its) too late|asap)\b/i;
 const INDEPENDENT = /\b(opened (it |this |that |the account )?myself|in person|face to face|(called|rang|phoned) (them|the number|their office)|number on (the|their|my)|met (him|her|them)|visited|picked it up)\b/i;
 const CLAIMED = /\b(they confirmed|they gave me|checked with them|they sent me)\b/i;
 

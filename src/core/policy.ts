@@ -20,6 +20,8 @@ interface Rule {
 }
 
 const hard = (flags: CoachingFlag[]) => flags.filter((f) => f.kind === 'contradiction').length;
+/** Urgency on its own is common in real payments, so it never delays by itself. */
+const soft = (flags: CoachingFlag[]) => flags.filter((f) => f.kind === 'scripted_answer' || f.kind === 'secrecy').length;
 
 export const RULES: Rule[] = [
   {
@@ -46,8 +48,10 @@ export const RULES: Rule[] = [
     },
   },
   {
+    // Only the coaching detector's contradiction flags count here. They cite a
+    // specific signal or earlier answer; the conversation model's own notes do not.
     id: 'R5_answers_contradict_signals',
-    when: (i) => hard(i.coachingFlags) > 0 || i.assessment.contradictions.length > 0,
+    when: (i) => hard(i.coachingFlags) > 0,
     result: {
       decision: 'hold_for_review',
       reason: 'What the payer said conflicts with what the bank can observe.',
@@ -59,8 +63,11 @@ export const RULES: Rule[] = [
     result: { decision: 'hold_for_review', reason: 'A remote access tool is active on the device.' },
   },
   {
+    // A payer who has checked the payee through a channel they chose themselves
+    // is not delayed for a passing mention of someone else.
     id: 'R7_partial_disclosure_or_coaching',
-    when: (i) => i.assessment.disclosure === 'partial' || i.coachingFlags.length > 0,
+    when: (i) =>
+      i.assessment.verification !== 'independent' && (i.assessment.disclosure === 'partial' || soft(i.coachingFlags) > 0),
     result: {
       decision: 'delay',
       reason: 'Signs of outside pressure without a clear account of it; cooling-off applied.',

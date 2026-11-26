@@ -71,6 +71,22 @@ test('policy: a consistent account at high risk is released', () => {
   assert.equal(r.decision, 'release');
 });
 
+test('policy: the conversation model\'s own notes cannot hold a payment; detector contradictions can', () => {
+  const noted = decide(baseInput({ assessment: { ...emptyAssessment(), verification: 'independent', contradictions: ['amount is large'] } }));
+  assert.equal(noted.decision, 'release');
+  const flagged = decide(baseInput({ coachingFlags: [{ turnIndex: 1, kind: 'contradiction', evidence: 'said nobody while on a call' }] }));
+  assert.equal(flagged.ruleId, 'R5_answers_contradict_signals');
+});
+
+test('policy: urgency alone does not delay, and an independent check outweighs a partial disclosure', () => {
+  const urgent = decide(baseInput({ coachingFlags: [{ turnIndex: 1, kind: 'urgency', evidence: 'hurry' }], assessment: { ...emptyAssessment(), verification: 'independent' } }));
+  assert.equal(urgent.decision, 'release');
+  const checked = decide(baseInput({ assessment: { ...emptyAssessment(), disclosure: 'partial', verification: 'independent' } }));
+  assert.equal(checked.decision, 'release');
+  const unchecked = decide(baseInput({ assessment: { ...emptyAssessment(), disclosure: 'partial' } }));
+  assert.equal(unchecked.ruleId, 'R7_partial_disclosure_or_coaching');
+});
+
 test('policy: very high risk without an independent check is delayed', () => {
   const r = decide(baseInput({ triage: { ...highTriage, riskScore: 85 } }));
   assert.equal(r.ruleId, 'R8_very_high_risk_unverified');
