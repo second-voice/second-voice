@@ -45,6 +45,9 @@ export function extractJSON<T>(text: string): T {
   return JSON.parse(text.slice(start, end + 1)) as T;
 }
 
+/** Generous on purpose: the model may reason before it writes, and only used tokens are billed. */
+export const DEFAULT_MAX_TOKENS = 8000;
+
 export class AnthropicClient implements ModelClient {
   readonly mode = 'live' as const;
   private readonly api: Anthropic;
@@ -62,16 +65,16 @@ export class AnthropicClient implements ModelClient {
     for (let attempt = 0; attempt < 2; attempt++) {
       const res = await this.api.messages.create({
         model: this.model,
-        max_tokens: req.maxTokens ?? 1500,
+        max_tokens: req.maxTokens ?? DEFAULT_MAX_TOKENS,
         system: `${req.system}\n\nReply with one JSON object and nothing else.`,
         messages: [{ role: 'user', content: req.prompt }],
       });
       const text = res.content.map((block) => (block.type === 'text' ? block.text : '')).join('');
       // A refusal is not fixed by asking again, so do not retry it.
       const stopReason = res.stop_reason as string | null;
-      if (stopReason === 'refusal' || !text.trim()) throw new ModelRefusalError(req.role, stopReason);
+      if (stopReason === 'refusal' || (!text.trim() && stopReason !== 'max_tokens')) throw new ModelRefusalError(req.role, stopReason);
       if (stopReason === 'max_tokens') {
-        lastError = new Error(`${req.role}: reply hit the ${req.maxTokens ?? 1500}-token limit before finishing`);
+        lastError = new Error(`${req.role}: reply hit the ${req.maxTokens ?? DEFAULT_MAX_TOKENS}-token limit before finishing`);
         continue;
       }
       try {

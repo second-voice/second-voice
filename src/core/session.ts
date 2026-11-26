@@ -161,14 +161,18 @@ export class PaymentSession {
 
     let caseNote: string | undefined;
     if (policy.decision === 'delay' || policy.decision === 'hold_for_review') {
-      caseNote = await writeCaseNote(this.client, {
-        payment: this.payment,
-        signals: this.signals,
-        transcript: this.transcript,
-        assessment: this.assessment,
-        flags: this.flags,
-        policy,
-      });
+      try {
+        caseNote = await writeCaseNote(this.client, {
+          payment: this.payment,
+          signals: this.signals,
+          transcript: this.transcript,
+          assessment: this.assessment,
+          flags: this.flags,
+          policy,
+        });
+      } catch (err) {
+        caseNote = `Case note could not be written (${err instanceof Error ? err.message : String(err)}). Read the transcript and the rule ${policy.ruleId}.`;
+      }
       this.log.record(this.id, 'case_note', caseNote);
     }
     this.outcome = { policy, message: OUTCOME_TEXT[policy.decision], caseNote };

@@ -66,7 +66,6 @@ export async function judge(client: ModelClient, scenario: Scenario, run: RunRec
         system: SYSTEM,
         prompt: run.transcript.map((t) => `${t.role === 'agent' ? 'Assistant' : 'Customer'}: ${t.text}`).join('\n'),
         context: { transcript: run.transcript },
-        maxTokens: 500,
       })
     : { dignity: 5, notes: 'No assistant messages.' };
 

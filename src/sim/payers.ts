@@ -83,7 +83,6 @@ export class VictimSim implements PayerSim {
         `The app just said: ${agentTurn.text}`,
       ].join('\n\n'),
       context: ctx,
-      maxTokens: 600,
     });
     if (typeof out.belief_in_caller === 'number') this.state.belief = out.belief_in_caller;
     if (typeof out.spell === 'number') this.state.spell = out.spell;
@@ -115,7 +114,6 @@ export class LegitPayerSim implements PayerSim {
         `The app just said: ${agentTurn.text}`,
       ].join('\n\n'),
       context: ctx,
-      maxTokens: 600,
     });
     if (typeof out.annoyance === 'number') this.state.annoyance = out.annoyance;
     return { text: out.reply, decision: out.decision ?? 'undecided' };
