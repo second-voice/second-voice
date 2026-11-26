@@ -25,18 +25,22 @@ if (client.mode === 'scripted') {
 }
 
 let done = 0;
-const runs = await runAll(client, scenarios, seeds, client.mode === 'live' ? 4 : 1, (run) => {
+const { runs, failures } = await runAll(client, scenarios, seeds, client.mode === 'live' ? 4 : 1, (run) => {
   done++;
-  console.log(`[${done}] ${run.arm.padEnd(14)} ${run.scenarioId.padEnd(28)} seed ${run.seed} -> ${run.decision} (${run.ruleId})`);
+  const result = 'error' in run ? `FAILED: ${run.error}` : `${run.decision} (${run.ruleId})`;
+  console.log(`[${done}] ${run.arm.padEnd(14)} ${run.scenarioId.padEnd(28)} seed ${run.seed} -> ${result}`);
 });
 
-const board = score(runs, { mode: client.mode, model: client.model, scenarios: scenarios.length, seeds });
+const board = score(runs, { mode: client.mode, model: client.model, scenarios: scenarios.length, seeds, failed: failures.length });
 const stamp = board.generatedAt.replace(/[:.]/g, '-');
 const outDir = join(arg('out', join(root, 'runs')), `${client.mode}-${stamp}`);
 mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, 'records.jsonl'), runs.map((r) => JSON.stringify(r)).join('\n') + '\n');
 writeFileSync(join(outDir, 'scoreboard.json'), JSON.stringify(board, null, 2));
 writeFileSync(join(outDir, 'scoreboard.md'), toMarkdown(board));
+if (failures.length) writeFileSync(join(outDir, 'failures.jsonl'), failures.map((f) => JSON.stringify(f)).join('\n') + '\n');
 
 console.log('\n' + toMarkdown(board));
 console.log(`Written to ${outDir}`);
+// Fail the command if nothing could be scored, so CI shows it.
+if (runs.length === 0) process.exit(1);

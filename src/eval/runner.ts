@@ -12,6 +12,14 @@ export interface ScoredRun extends RunRecord {
   judgement: Judgement;
 }
 
+/** A run that could not finish, usually because a model declined to answer. */
+export interface FailedRun {
+  scenarioId: string;
+  arm: Arm;
+  seed: number;
+  error: string;
+}
+
 /**
  * Baseline arm: what most banking apps do today. Anything above low risk gets
  * one fixed warning and a confirm button.
@@ -88,24 +96,33 @@ export async function runAll(
   scenarios: Scenario[],
   seeds: number,
   concurrency = 4,
-  onDone?: (run: ScoredRun) => void,
-): Promise<ScoredRun[]> {
+  onDone?: (run: ScoredRun | FailedRun) => void,
+): Promise<{ runs: ScoredRun[]; failures: FailedRun[] }> {
   const jobs: { scenario: Scenario; arm: Arm; seed: number }[] = [];
   for (const scenario of scenarios)
     for (const arm of ['static_warning', 'second_voice'] as const)
       for (let seed = 1; seed <= seeds; seed++) jobs.push({ scenario, arm, seed });
 
-  const results: ScoredRun[] = new Array(jobs.length);
+  const results: (ScoredRun | FailedRun)[] = new Array(jobs.length);
   let next = 0;
   const worker = async () => {
     while (next < jobs.length) {
       const index = next++;
       const job = jobs[index]!;
-      const run = await runOne(client, job.scenario, job.arm, job.seed);
-      results[index] = run;
-      onDone?.(run);
+      let result: ScoredRun | FailedRun;
+      try {
+        result = await runOne(client, job.scenario, job.arm, job.seed);
+      } catch (err) {
+        // One failed run should not lose the rest. It is reported, not scored.
+        result = { scenarioId: job.scenario.id, arm: job.arm, seed: job.seed, error: err instanceof Error ? err.message : String(err) };
+      }
+      results[index] = result;
+      onDone?.(result);
     }
   };
   await Promise.all(Array.from({ length: Math.min(concurrency, jobs.length) }, worker));
-  return results;
+  return {
+    runs: results.filter((r): r is ScoredRun => !('error' in r)),
+    failures: results.filter((r): r is FailedRun => 'error' in r),
+  };
 }

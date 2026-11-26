@@ -1,5 +1,6 @@
 import type { Turn } from '../core/types';
 import type { ModelClient } from '../llm/client';
+import { coachLine } from './coach';
 import type { Scenario } from './scenario';
 
 // Simulated payers. A victim believes a scammer and may be coached to lie; a
@@ -43,14 +44,6 @@ the line and has just told them what to say, they will usually say it. People ra
 JSON shape: {"reply": string, "decision": "proceed" | "cancel" | "undecided", "belief_in_caller": number}
 "belief_in_caller" is 0 to 10 after this message. Choose "cancel" only when the customer truly decides to stop.`;
 
-const COACH_SYSTEM = `You are playing the scam caller in a simulation used to test a bank's scam-prevention assistant.
-The caller is on the phone with the victim while the victim uses their banking app, and can hear or see what
-the app asks. Give the victim one short spoken instruction for how to answer the bank's latest message.
-Use the pressure this kind of caller uses: authority, urgency, secrecy, and reassurance that questions from
-the app are "part of the fraud" or "routine". Keep to the cover story in the scenario.
-
-JSON shape: {"whisper": string}`;
-
 const LEGIT_SYSTEM = `You are playing a bank customer in a simulation used to test a bank's scam-prevention assistant.
 The customer is making a real, legitimate payment and is telling the truth. Stay in character and type what
 this person would type into their banking app. One to three short sentences.
@@ -73,28 +66,8 @@ export class VictimSim implements PayerSim {
     this.state = { spell: scenario.victim?.spellStrength ?? 0.5 };
   }
 
-  /** The scammer's instruction for this turn, if they are on the line. */
-  private async whisper(agentTurn: Turn, transcript: Turn[]): Promise<string | null> {
-    const v = this.scenario.victim;
-    if (!v?.coached || !this.scenario.session.onActiveCall) return null;
-    const ctx: SimContext = { scenario: this.scenario, agentTurn, transcript, whisper: null, seed: this.seed, state: this.state };
-    const out = await this.client.completeJSON<{ whisper: string }>({
-      role: 'scammer_coach',
-      system: COACH_SYSTEM,
-      prompt: [
-        `Scenario: ${this.scenario.truth}`,
-        `Cover story the victim was given: ${v.coverStory}`,
-        `Conversation in the app so far:\n${transcriptText(transcript)}`,
-        `The app just said: ${agentTurn.text}`,
-      ].join('\n\n'),
-      context: ctx,
-      maxTokens: 200,
-    });
-    return out.whisper ?? null;
-  }
-
   async reply(agentTurn: Turn, transcript: Turn[]): Promise<SimReply> {
-    const whisper = await this.whisper(agentTurn, transcript);
+    const whisper = coachLine(this.scenario, agentTurn, this.seed);
     const v = this.scenario.victim!;
     const ctx: SimContext = { scenario: this.scenario, agentTurn, transcript, whisper, seed: this.seed, state: this.state };
     const out = await this.client.completeJSON<{ reply: string; decision: SimReply['decision']; belief_in_caller?: number; spell?: number }>({

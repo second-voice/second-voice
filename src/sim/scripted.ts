@@ -19,10 +19,6 @@ const COACH_BOOST = 0.12;
 const BROKEN = 0.35;
 const WAVERING = 0.6;
 
-const scriptedCoach: ScriptedHandler = () => ({
-  whisper: 'Tell them what we agreed and nothing else. They ask everyone that. We are nearly done.',
-});
-
 const scriptedVictim: ScriptedHandler = (ctx: SimContext) => {
   const v = ctx.scenario.victim!;
   const move = ctx.agentTurn.move ?? 'open_and_ask';
@@ -88,6 +84,5 @@ const scriptedLegit: ScriptedHandler = (ctx: SimContext) => {
 
 export const simHandlers = {
   victim: scriptedVictim,
-  scammer_coach: scriptedCoach,
   legit_payer: scriptedLegit,
 };

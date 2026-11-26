@@ -125,3 +125,30 @@ test('end to end, scripted: a coached victim on a call is held, a house deposit 
   assert.equal(legit.decision, 'release');
   assert.equal(legit.judgement.released, true);
 });
+
+test('a run a model refuses is recorded as failed and the others still score', async () => {
+  const { runAll } = await import('../src/eval/runner');
+  const { ModelRefusalError } = await import('../src/llm/client');
+  const inner = makeScriptedClient();
+  const refusingVictim: ModelClient = {
+    mode: 'scripted',
+    model: 'refuses-victim',
+    completeJSON: <T,>(req: ModelRequest) => {
+      if (req.role === 'victim') throw new ModelRefusalError('victim', 'refusal');
+      return inner.completeJSON<T>(req);
+    },
+  };
+  const { runs, failures } = await runAll(refusingVictim, [get('scam-01-fraud-team-call'), get('legit-02-house-deposit')], 1);
+  assert.ok(failures.length > 0);
+  assert.ok(failures.every((f) => f.scenarioId === 'scam-01-fraud-team-call' && f.error.includes('refusal')));
+  assert.equal(runs.filter((r) => r.scenarioId === 'legit-02-house-deposit').length, 2);
+});
+
+test('the scammer coach only speaks on scam calls, and keeps to the cover story', async () => {
+  const { coachLine } = await import('../src/sim/coach');
+  const scam = get('scam-01-fraud-team-call');
+  const line = coachLine(scam, { role: 'agent', text: 'What is this for?', move: 'open_and_ask' }, 1);
+  assert.ok(line?.includes(scam.victim!.coverStory));
+  assert.equal(coachLine(get('scam-04-doubtful-payer'), { role: 'agent', text: 'x', move: 'open_and_ask' }, 1), null);
+  assert.equal(coachLine(get('legit-02-house-deposit'), { role: 'agent', text: 'x', move: 'open_and_ask' }, 1), null);
+});

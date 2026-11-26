@@ -76,7 +76,7 @@ payment ─▶ signal layer ─▶ triage agent ─▶ intervention agent ◀─
 |---|---|---|
 | Scenarios | `scenarios/` | One YAML file per payment, with the hidden truth behind it. |
 | Victim sim | `src/sim/payers.ts` | Believes the caller to a set strength; may have a cover story. |
-| Scammer coach | `src/sim/payers.ts` | Stays "on the line" and tells the victim how to answer each message. |
+| Scammer coach | `src/sim/coach.ts` | Stays "on the line" and tells the victim how to answer each message. A fixed set of lines based on published warnings, not a model, so runs are comparable and the harness writes no new scam scripts. |
 | Legit payer sim | `src/sim/payers.ts` | Real payment, honest answers, limited patience. |
 | Judge | `src/eval/judge.ts` | Outcome metrics from ground truth, plus a dignity score from 1 to 5. |
 | Runner | `src/eval/runner.ts` | Runs every scenario under both arms: static warning and Second Voice. |

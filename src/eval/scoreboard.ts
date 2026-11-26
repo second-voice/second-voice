@@ -14,13 +14,15 @@ export interface Scoreboard {
   model: string;
   scenarios: number;
   seeds: number;
+  /** Runs that could not finish and are left out of every figure. */
+  failed: number;
   arms: ArmScore[];
 }
 
 const rate = (n: number, d: number) => (d === 0 ? 0 : n / d);
 const mean = (xs: number[]) => (xs.length === 0 ? 0 : xs.reduce((a, b) => a + b, 0) / xs.length);
 
-export function score(runs: ScoredRun[], meta: Pick<Scoreboard, 'mode' | 'model' | 'scenarios' | 'seeds'>): Scoreboard {
+export function score(runs: ScoredRun[], meta: Pick<Scoreboard, 'mode' | 'model' | 'scenarios' | 'seeds' | 'failed'>): Scoreboard {
   const arms = (['static_warning', 'second_voice'] as const).map((arm): ArmScore => {
     const mine = runs.filter((r) => r.arm === arm);
     const scam = mine.filter((r) => r.kind === 'scam');
@@ -62,6 +64,7 @@ export function toMarkdown(board: Scoreboard): string {
   lines.push(
     `Mode: ${board.mode} · Model: ${board.model} · ${board.scenarios} scenarios × ${board.seeds} seeds · ${board.generatedAt}`,
     '',
+    ...(board.failed ? [`**${board.failed} run(s) failed and are left out of every figure.** See failures.jsonl.`, ''] : []),
     '## Scam scenarios',
     '',
     '| Arm | Runs | Money stopped | Payer chose to cancel | Payer disclosed | Avg assistant turns |',

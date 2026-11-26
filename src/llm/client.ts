@@ -6,7 +6,6 @@ export type AgentRole =
   | 'coaching_detector'
   | 'case_note'
   | 'victim'
-  | 'scammer_coach'
   | 'legit_payer'
   | 'judge';
 
@@ -26,6 +25,16 @@ export interface ModelClient {
   readonly mode: 'live' | 'scripted';
   readonly model: string;
   completeJSON<T>(req: ModelRequest): Promise<T>;
+}
+
+/** The model declined to answer, or answered with no text. */
+export class ModelRefusalError extends Error {
+  constructor(
+    readonly role: AgentRole,
+    readonly stopReason: string | null,
+  ) {
+    super(`${role}: model returned no text (stop_reason: ${stopReason ?? 'none'})`);
+  }
 }
 
 /** Pulls the first JSON object out of a model reply. */
@@ -58,6 +67,9 @@ export class AnthropicClient implements ModelClient {
         messages: [{ role: 'user', content: req.prompt }],
       });
       const text = res.content.map((block) => (block.type === 'text' ? block.text : '')).join('');
+      // A refusal is not fixed by asking again, so do not retry it.
+      const stopReason = res.stop_reason as string | null;
+      if (stopReason === 'refusal' || !text.trim()) throw new ModelRefusalError(req.role, stopReason);
       try {
         return extractJSON<T>(text);
       } catch (err) {
