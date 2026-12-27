@@ -1,0 +1,261 @@
+openapi: 3.1.0
+info:
+  title: Second Voice API
+  version: 0.1.0
+  license:
+    name: Apache-2.0
+    identifier: Apache-2.0
+  summary: Assess a risky outgoing payment and, when needed, hold a short conversation with the payer before it moves.
+  description: |
+    A bank's payment service calls this API after the payer presses send and before the payment is released.
+
+    1. `POST /v1/assessments` with what the bank already knows about the payer, the payment and the device.
+    2. If `status` is `decided`, act on `decision.outcome`.
+       If `status` is `awaiting_payer`, show `message.text` in the app and send each reply the payer types to
+       `POST /v1/assessments/{assessmentId}/messages`. Repeat until `status` is `decided`.
+       If `status` is `awaiting_confirmation`, show the warning in `message.text` with send and cancel buttons,
+       then send the payer's choice as a message (any text means "send") or call `/cancel`.
+    3. If the payer presses cancel at any point, call `POST /v1/assessments/{assessmentId}/cancel`.
+
+    The model never decides whether money moves. Every decision comes from a fixed rule table and names the rule
+    in `decision.rule`, so it can be explained to the payer, a complaints team or a regulator.
+
+    If a call fails with `502 model_unavailable`, fall back to your existing warning flow. The payment has not
+    been decided.
+
+    Version 0.1 keeps assessments in memory and supports GBP only.
+servers:
+  - url: http://localhost:4310
+    description: Local demo server (`npm run dev`)
+security:
+  - bearer: []
+paths:
+  /v1/assessments:
+    post:
+      operationId: createAssessment
+      summary: Assess a payment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AssessmentRequest' }
+            example:
+              payer: { id: p-101, name: Margaret Ellison, age: 71, typicalMaxPayment: 1200, balance: 21400, accountAgeDays: 9100 }
+              payment: { amount: 18500, currency: GBP, payeeName: M Ellison, sortCode: '04-00-75', accountNumber: '31926819', reference: SAFE ACCOUNT, statedPurpose: Moving money between my accounts }
+              context: { onActiveCall: true, callDurationSec: 1560, remoteAccessDetected: false, newPayee: true, payeeNameMatch: no_match, payeeAccountAgeDays: 6, priorPaymentsToPayee: 0 }
+      responses:
+        '201':
+          description: Assessment created. Either decided, or a message to show the payer.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Assessment' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '502': { $ref: '#/components/responses/Error' }
+  /v1/assessments/{assessmentId}:
+    get:
+      operationId: getAssessment
+      summary: Read an assessment, with its transcript
+      parameters: [{ $ref: '#/components/parameters/assessmentId' }]
+      responses:
+        '200':
+          description: The assessment
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Assessment'
+                  - type: object
+                    properties:
+                      transcript:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            role: { type: string, enum: [assistant, payer] }
+                            text: { type: string }
+        '404': { $ref: '#/components/responses/Error' }
+  /v1/assessments/{assessmentId}/messages:
+    post:
+      operationId: sendPayerMessage
+      summary: Send the payer's reply
+      parameters: [{ $ref: '#/components/parameters/assessmentId' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [text]
+              properties:
+                text: { type: string, maxLength: 2000, description: What the payer typed. }
+      responses:
+        '200':
+          description: The next message, or the decision
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Assessment' }
+        '400': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '502': { $ref: '#/components/responses/Error' }
+  /v1/assessments/{assessmentId}/cancel:
+    post:
+      operationId: cancelPayment
+      summary: The payer pressed cancel
+      parameters: [{ $ref: '#/components/parameters/assessmentId' }]
+      responses:
+        '200':
+          description: Decided as cancelled by the payer
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Assessment' }
+        '404': { $ref: '#/components/responses/Error' }
+  /v1/assessments/{assessmentId}/events:
+    get:
+      operationId: listEvents
+      summary: Audit trail for an assessment
+      description: Every signal, turn, flag and decision, in order. Keep it with the payment record.
+      parameters: [{ $ref: '#/components/parameters/assessmentId' }]
+      responses:
+        '200':
+          description: Events, oldest first
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  events:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        ts: { type: string, format: date-time }
+                        sessionId: { type: string }
+                        type: { type: string, enum: [payment_submitted, signals_computed, triage, agent_turn, payer_turn, coaching_flag, policy_decision, case_note] }
+                        data: {}
+        '404': { $ref: '#/components/responses/Error' }
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      description: Required only when the server is started with SECOND_VOICE_API_TOKEN set.
+  parameters:
+    assessmentId:
+      name: assessmentId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+  responses:
+    Error:
+      description: An error, with a code and a sentence saying what to fix
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: object
+                properties:
+                  code: { type: string, enum: [invalid_request, invalid_json, too_large, unauthorized, not_found, method_not_allowed, already_decided, model_unavailable] }
+                  message: { type: string }
+  schemas:
+    AssessmentRequest:
+      type: object
+      required: [payer, payment, context]
+      properties:
+        payer:
+          type: object
+          required: [id, name, age, typicalMaxPayment, balance, accountAgeDays]
+          properties:
+            id: { type: string, description: Your customer id. }
+            name: { type: string, description: Used for the first name in messages. }
+            age: { type: number }
+            typicalMaxPayment: { type: number, description: 'Largest single outgoing payment in the last 12 months, in GBP.' }
+            balance: { type: number, description: 'Available balance before this payment, in GBP.' }
+            accountAgeDays: { type: number }
+        payment:
+          type: object
+          required: [amount, payeeName, sortCode, accountNumber]
+          properties:
+            id: { type: string, description: Your payment id. Generated if omitted. }
+            amount: { type: number, exclusiveMinimum: 0 }
+            currency: { type: string, enum: [GBP], default: GBP }
+            payeeName: { type: string }
+            sortCode: { type: string }
+            accountNumber: { type: string }
+            reference: { type: string }
+            statedPurpose: { type: string, description: The purpose the payer chose or typed. }
+        context:
+          type: object
+          description: What the app and your systems can observe. These drive the risk score.
+          required: [onActiveCall, remoteAccessDetected, newPayee, payeeNameMatch]
+          properties:
+            onActiveCall: { type: boolean, description: A phone call is in progress on the device. }
+            callDurationSec: { type: number, default: 0 }
+            remoteAccessDetected: { type: boolean, description: Screen sharing or remote control is active. }
+            newPayee: { type: boolean, description: The payee was added in this session. }
+            payeeNameMatch: { type: string, enum: [match, close, no_match, unavailable], description: Confirmation of payee result. }
+            payeeAccountAgeDays: { type: [number, 'null'], default: null, description: 'Age of the receiving account, where shared intelligence provides it.' }
+            priorPaymentsToPayee: { type: number, default: 0 }
+    Assessment:
+      type: object
+      required: [assessmentId, paymentId, status, risk, message, decision, flags, usage]
+      properties:
+        assessmentId: { type: string, format: uuid }
+        paymentId: { type: string }
+        status:
+          type: string
+          enum: [decided, awaiting_payer, awaiting_confirmation]
+        risk:
+          type: object
+          properties:
+            score: { type: number, minimum: 0, maximum: 100 }
+            band: { type: string, enum: [low, medium, high] }
+            likelyScamType: { type: string, enum: [impersonation_safe_account, investment, romance, purchase, unknown, none] }
+            signals:
+              type: array
+              description: Signals that fired, strongest weights first in the score.
+              items:
+                type: object
+                properties:
+                  id: { type: string }
+                  label: { type: string }
+                  weight: { type: number }
+                  evidence: { type: string }
+        message:
+          description: Text to show the payer next. Null once decided.
+          oneOf:
+            - type: 'null'
+            - type: object
+              properties:
+                text: { type: string }
+        decision:
+          description: Null until decided.
+          oneOf:
+            - type: 'null'
+            - type: object
+              properties:
+                outcome: { type: string, enum: [release, delay, hold_for_review, cancelled_by_payer] }
+                rule: { type: string, description: 'Id of the rule that decided, for example R4_third_party_direction_disclosed.' }
+                reason: { type: string }
+                messageForPayer: { type: string, description: Text to show the payer with the outcome. }
+                caseNote: { type: [string, 'null'], description: Summary for the fraud analyst when the payment is delayed or held. }
+        flags:
+          type: array
+          description: Signs that someone else is scripting the payer's answers.
+          items:
+            type: object
+            properties:
+              kind: { type: string, enum: [contradiction, scripted_answer, secrecy, urgency] }
+              evidence: { type: string }
+        usage:
+          type: object
+          description: Model spend for this assessment so far.
+          properties:
+            modelCalls: { type: integer }
+            inputTokens: { type: integer }
+            outputTokens: { type: integer }
+            costUsd: { type: number, description: At the prices the server is configured with. }
+            lastStepMs: { type: integer, description: How long this call took to answer. }

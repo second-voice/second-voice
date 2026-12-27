@@ -5,6 +5,7 @@ import { nextInterventionTurn } from '../agents/intervention';
 import { loadPlaybook, type Playbook } from '../agents/playbook';
 import { triage as runTriage } from '../agents/triage';
 import type { ModelClient } from '../llm/client';
+import { metered, UsageMeter } from '../llm/usage';
 import { EventLog } from './eventlog';
 import { decide } from './policy';
 import { computeSignals } from './signals';
@@ -56,22 +57,41 @@ export class PaymentSession {
   outcome?: StepResult['outcome'];
   private playbook!: Playbook;
   private movesUsed: string[] = [];
+  /** Tokens, cost and wait times for this payment's runtime calls. */
+  readonly usage = new UsageMeter();
+  private readonly client: ModelClient;
 
   constructor(
     readonly id: string,
-    private readonly client: ModelClient,
+    client: ModelClient,
     private readonly log: EventLog,
     readonly payment: PaymentRequest,
     readonly payer: Payer,
     readonly context: SessionContext,
-  ) {}
+  ) {
+    this.client = metered(client, this.usage);
+  }
+
+  /** Records how long the payer waited for this step. */
+  private async timed(step: () => Promise<StepResult>): Promise<StepResult> {
+    const started = Date.now();
+    try {
+      return await step();
+    } finally {
+      this.usage.stepMs.push(Date.now() - started);
+    }
+  }
 
   private get agentTurns(): number {
     return this.transcript.filter((t) => t.role === 'agent').length;
   }
 
   /** Scores the payment and, if needed, opens the conversation. */
-  async start(): Promise<StepResult> {
+  start(): Promise<StepResult> {
+    return this.timed(() => this.doStart());
+  }
+
+  private async doStart(): Promise<StepResult> {
     this.log.record(this.id, 'payment_submitted', { payment: this.payment, payerId: this.payer.id, context: this.context });
     this.signals = computeSignals(this.payment, this.payer, this.context);
     this.log.record(this.id, 'signals_computed', this.signals.filter((s) => s.fired));
@@ -90,7 +110,11 @@ export class PaymentSession {
   }
 
   /** Handles one message typed by the payer. */
-  async payerSays(text: string): Promise<StepResult> {
+  payerSays(text: string): Promise<StepResult> {
+    return this.timed(() => this.doPayerSays(text));
+  }
+
+  private async doPayerSays(text: string): Promise<StepResult> {
     if (this.outcome) return { outcome: this.outcome };
     const turn: Turn = { role: 'payer', text };
     this.transcript.push(turn);
@@ -113,7 +137,11 @@ export class PaymentSession {
   }
 
   /** The payer pressed the cancel button. */
-  async payerCancels(): Promise<StepResult> {
+  payerCancels(): Promise<StepResult> {
+    return this.timed(() => this.doPayerCancels());
+  }
+
+  private async doPayerCancels(): Promise<StepResult> {
     if (this.outcome) return { outcome: this.outcome };
     return this.finish(true);
   }

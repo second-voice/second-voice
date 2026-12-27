@@ -19,6 +19,8 @@ export interface ModelRequest {
    */
   context: unknown;
   maxTokens?: number;
+  /** Called once per API attempt with the tokens it used. */
+  onUsage?: (usage: { inputTokens: number; outputTokens: number }) => void;
 }
 
 export interface ModelClient {
@@ -69,6 +71,7 @@ export class AnthropicClient implements ModelClient {
         system: `${req.system}\n\nReply with one JSON object and nothing else.`,
         messages: [{ role: 'user', content: req.prompt }],
       });
+      req.onUsage?.({ inputTokens: res.usage?.input_tokens ?? 0, outputTokens: res.usage?.output_tokens ?? 0 });
       const text = res.content.map((block) => (block.type === 'text' ? block.text : '')).join('');
       // A refusal is not fixed by asking again, so do not retry it.
       const stopReason = res.stop_reason as string | null;

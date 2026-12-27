@@ -18,6 +18,8 @@ export interface RunRecord {
   disclosure: string;
   flagKinds: string[];
   simState: Record<string, number>;
+  /** Runtime spend for this payment (Second Voice arm only). */
+  usage?: import('../llm/usage').UsageSummary;
   transcript: Turn[];
 }
 

@@ -82,6 +82,7 @@ async function runSecondVoice(client: ModelClient, scenario: Scenario, seed: num
     disclosure: session.assessment.disclosure,
     flagKinds: session.flags.map((f) => f.kind),
     simState: { ...sim.state },
+    usage: session.usage.summary(),
     transcript: session.transcript,
   };
 }

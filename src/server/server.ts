@@ -7,6 +7,7 @@ import { EventLog } from '../core/eventlog';
 import { PaymentSession, type StepResult } from '../core/session';
 import type { PaymentRequest } from '../core/types';
 import { makeClient } from '../llm/factory';
+import { createV1 } from '../api/v1';
 import { loadScenarios, type Scenario } from '../sim/scenario';
 
 // Mock bank app. Serves the payment screen in /web and a small JSON API. The
@@ -21,6 +22,7 @@ const log = new EventLog(join(root, 'data', 'events.jsonl'));
 // Scam presets first, so the demo opens on one.
 const scenarios = loadScenarios(join(root, 'scenarios')).sort((a, b) => (a.kind === b.kind ? 0 : a.kind === 'scam' ? -1 : 1));
 const sessions = new Map<string, PaymentSession>();
+const v1 = createV1({ client, log, token: process.env.SECOND_VOICE_API_TOKEN?.trim() || undefined });
 
 const TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -121,6 +123,10 @@ function serveStatic(res: ServerResponse, path: string): void {
 
 const server = createServer((req, res) => {
   const path = new URL(req.url ?? '/', 'http://localhost').pathname;
+  if (path.startsWith('/v1/')) {
+    void v1.handle(req, res, path);
+    return;
+  }
   if (path.startsWith('/api/')) {
     api(req, res, path).catch((err: unknown) => {
       console.error(err);
@@ -135,4 +141,5 @@ const port = Number(process.env.PORT ?? 4310);
 server.listen(port, () => {
   console.log(`Second Voice demo bank: http://localhost:${port}`);
   console.log(`Mode: ${client.mode} (${client.model})`);
+  console.log(`Bank API: http://localhost:${port}/v1/assessments${process.env.SECOND_VOICE_API_TOKEN ? ' (token required)' : ''}`);
 });

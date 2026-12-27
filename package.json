@@ -3,8 +3,7 @@
   "version": "0.1.0",
   "description": "An in-app scam intervention agent and the eval harness that tests it against coached victims.",
   "type": "module",
-  "license": "UNLICENSED",
-  "private": true,
+  "license": "Apache-2.0",
   "scripts": {
     "dev": "tsx src/server/server.ts",
     "eval": "tsx src/eval/run.ts",
